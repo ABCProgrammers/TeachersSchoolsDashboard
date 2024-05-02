@@ -15,6 +15,7 @@ import { LoginComponent } from "./login/login.component";
 import { JwtModule } from "@auth0/angular-jwt";
 import { CoreModule } from "./core/core.module";
 import { BsDatepickerConfig } from "ngx-bootstrap/datepicker";
+
 export function tokenGetter() {
   return localStorage.getItem("_token");
 }

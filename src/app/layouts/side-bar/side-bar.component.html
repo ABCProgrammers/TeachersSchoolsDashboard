@@ -13,4 +13,10 @@
       <a [routerLinkActive]="['active']" [routerLinkActiveOptions]="{exact:true}" routerLink="/applications"><i class="fa-solid fa-user"></i><span>Applications</span></a>
     </li>
   </ul>
+  <div class="ps-3 d-flex flex-column align-items-center sidebar-footer">
+
+    <button class="myBtn primaryBtn" type="button" (click)="logout()">
+      <i class="fa-solid fa-right-from-bracket font-18 me-2"></i>Logout
+    </button>
+  </div>
 </div>

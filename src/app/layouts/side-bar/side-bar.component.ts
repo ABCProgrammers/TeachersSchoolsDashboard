@@ -3,6 +3,7 @@ import { faHome } from "@fortawesome/free-solid-svg-icons";
 import { IMenu } from "./IMenu";
 import { environment } from "../../../environments/environment";
 import { Router } from "@angular/router";
+import { HelperService } from "../../core/services/helper.service";
 
 export enum ChildrenMenuEnum {
   SPARE_PARTS_ORDERS = 1,
@@ -24,7 +25,7 @@ export class SideBarComponent {
   @Output() titleOfPage = new EventEmitter<string>(); 
   env = environment;
   isShowLookups = true;
-  constructor(private router: Router){
+  constructor(private router: Router, private _helperService: HelperService,) {
 
   }
   ngOnInit() {
@@ -71,9 +72,7 @@ export class SideBarComponent {
     ];
   }
   logout() {
-    let redirectURL = localStorage.getItem("redirectUrl");
-    window.location.replace(redirectURL);
     localStorage.clear();
-    localStorage.setItem("redirectUrl", redirectURL);
+    this._helperService.navigateToRoute('/login');
   }
 }

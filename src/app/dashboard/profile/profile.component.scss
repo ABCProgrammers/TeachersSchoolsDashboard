@@ -5,4 +5,11 @@
   background-color: #dadada;
   cursor: pointer;
   border: 1px solid #bebebe;
+  overflow: hidden;
+
+  img {
+    max-width: 100%; 
+    height: auto; 
+    display: block;
+  }
 }

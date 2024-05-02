@@ -1,22 +1,23 @@
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 import { AppLayoutComponent } from "./layouts/app-layout/app-layout.component";
-import { LoginComponent } from "./login/login.component";
 import { AuthGuard } from "./core/guards/auth.guard";
+import { NotFoundComponent } from "./shared/components/not-found/not-found.component";
 
 const routes: Routes = [
+  { path: '', redirectTo: '/login', pathMatch: "full" },
   {
-    path: "auth",
+    path: '',
     loadChildren: () =>
       import("./account/account.module").then((m) => m.AccountModule),
   },
   {
-    path: "",
+    path: '',
     component: AppLayoutComponent,
     loadChildren: () =>
       import("./dashboard/dashboard.module").then((m) => m.DashboardModule),
-    // canActivate: [AuthGuard]
   },
+  { path: "**", component: NotFoundComponent },
 ];
 
 @NgModule({

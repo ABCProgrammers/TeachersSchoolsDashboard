@@ -9,6 +9,7 @@ import { AlphaNumericDirective } from "./alpha-numeric.directive";
 import { NonArabicOnlyDirective } from "./nonArabic.directive";
 import { NonEnglisOnlyDirective } from "./nonEnglish.directive";
 import { TableAdvancedColumnDirective } from "../components/table-advanced/table-advanced.directives";
+import { TelInputDirective } from "./tel-input.directive";
 
 export const sharedDirectives = [
   DisableFormControlDirective,
@@ -22,4 +23,5 @@ export const sharedDirectives = [
   NonArabicOnlyDirective,
   NonEnglisOnlyDirective,
   TableAdvancedColumnDirective,
+  TelInputDirective
 ];

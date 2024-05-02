@@ -29,7 +29,7 @@ export class TopBarComponent {
     ) { }
     ngOnInit() {
         this._headerService.pageTitle.subscribe(title => this.pageTitle = title);
-        this.getPortals();
+        //this.getPortals();
     }
     getPortals() {
         this._httpService.get(this._httpService.apiUrl.User.GetUserPortals).subscribe((response: any) => {

@@ -1,12 +1,14 @@
-import { DatePipe } from '@angular/common';
-import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { AbstractControlOptions, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { HeaderService } from '../../core/services/header.service';
+import { Observable, Subscription, catchError, forkJoin, of } from 'rxjs';
+import { ModalMessageComponent } from '../../shared/components/modal-message/modal-message.component';
 import { HttpService } from '../../core/services/http.service';
-import { TokenStorageService } from '../../core/services/token-storage.service';
+import { ConfirmPasswordValidator } from '../../shared/validators/confirm-password.validator';
 import { SelectLocationComponent } from './components/select-location/select-location.component';
-
+import { SubjectService } from '../../core/services/subject.service';
+import { TokenStorageService } from '../../core/services/token-storage.service';
+import { HeaderService } from '../../core/services/header.service';
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
@@ -14,46 +16,124 @@ import { SelectLocationComponent } from './components/select-location/select-loc
 })
 export class ProfileComponent {
   formGroup: FormGroup;
-  userDetails: any;
-  instituteTypes = [{ text: 'ABC', value: 'ABC' }, { text: 'ABC', value: 'ABC' }]
+  instituteTypes = [];
+  cities = [];
+  countries = [];
+  districts = [];
+  subscriptions = new Subscription();
+  instituteInfo;
+  logo;
   constructor(
-    private _httpService: HttpService,
-    private _tokenService: TokenStorageService,
-    public headerService: HeaderService,
     private fb: FormBuilder,
-    private _modalService: NgbModal,
+    public _httpService: HttpService,
+    public _modalService: NgbModal,
+    public _tokenStorageService: TokenStorageService,
+    private _headerService: HeaderService,
   ) { }
-
-  ngOnInit(): void {
-    this.headerService.setTitle('Profile');
+  ngOnInit() {
+    this.getLookups();
     this.initForm();
-    //this.getUserDetails();
+    this._headerService.setTitle("Profile");
   }
-
   initForm() {
     this.formGroup = this.fb.group({
-      userId: '',
-      fullName: [{ value: '', disabled: true }, [Validators.required]],
-      mobile: [{ value: '', disabled: true }, [Validators.required, Validators.minLength(8), Validators.maxLength(10)]],
+      instituteID: ['', [Validators.required]],
+      instituteTypeID: [null, [Validators.required]],
+      instituteNameEN: ['', [Validators.required]],
+      instituteNameAR: ['', [Validators.required]],
+      instituteCountryID: [null, [Validators.required]],
+      instituteCityID: [null, [Validators.required]],
+      instituteDistrictID: [null, [Validators.required]],
+      location: [''],
+      locationAddress: [''],
+      instituteBrief: [''],
+      contactPerson: [''],
+      contactTel: ['', [Validators.required, Validators.minLength(9), Validators.maxLength(10)]],
+      contactEmail: ['', [Validators.required, Validators.email]],
+      contactMobile: ['', [Validators.required, Validators.minLength(9), Validators.maxLength(10)]],
+      contactPassword: [''],
+      status: [true],
+    })
+  }
+  getLookups() {
+    this._httpService._spinnerService.show();
+    const type = this._httpService.get(`20?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
+    const country = this._httpService.get(`1?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
+    const city = this._httpService.get(`2?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
+    const district = this._httpService.get(`3?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
+    const institute = this._httpService.get(this._httpService.apiUrl.Institutes.GetRegisteredInstitutes + `?instituteId=${this._tokenStorageService.getUser.instituteId}`).pipe(catchError(error => of(error)));
+    forkJoin([type, country, city, district, institute]).subscribe((data) => {
+      this.instituteTypes = data[0].data;
+      this.countries = data[1].data;
+      this.cities = data[2].data;
+      this.districts = data[3].data;
+      this.instituteInfo = data[4].data[0];
+      this.patchValueToForm();
+      this._httpService._spinnerService.hide();
     });
   }
-  selectLocation() {
-    const modalRef = this._modalService.open(SelectLocationComponent, { size:'lg'});
-    modalRef.componentInstance.data = {};
+  patchValueToForm() {
+    this.f.patchValue(this.instituteInfo);
+    let obj = {
+      instituteID: this.instituteInfo.instituteID,
+      instituteTypeID: this.instituteInfo.instituteType?.lookupId,
+      instituteCountryID: this.instituteInfo.instituteCountry?.lookupId,
+      instituteCityID: this.instituteInfo.instituteCity?.lookupId,
+      instituteDistrictID: this.instituteInfo.instituteDistrict?.lookupId,
+      location: this.instituteInfo.instituteLocation,
+      locationAddress: this.instituteInfo.instituteAddress,
+      status: this.instituteInfo.status?.lookupId == 14 && true || false,
+    }
+    this.f.patchValue(obj);
   }
 
-  getUserDetails() {
-    this._httpService._spinnerService.show();
-    this._httpService.get(this._httpService.apiUrl.User.GetUserDetails + `?userId=${this._tokenService.getUser.nameid}`).subscribe({
-      next: (response) => {
-        this.userDetails = response.data;
-        let obj = {
-          fullName: this.userDetails?.fullName,
-          mobile: this.userDetails?.mobile,
-        }
-        this.f.patchValue(obj);
+
+  onFileChange(event) {
+    let files = [...event.target.files];
+    if (files.length > 0) {
+      let isInvalid = this._httpService._helperService.checkInvalidImageFormat(files);
+      if (!isInvalid) {
+        files.forEach((file: File) => {
+          this._httpService._helperService.fileToBase64(file).then(response => {
+            this.logo = response;
+          })
+        })
       }
-    }).add(() => this._httpService._spinnerService.hide())
+    }
+  }
+  selectLocation() {
+    const modalRef = this._modalService.open(SelectLocationComponent, { size: 'lg' });
+    modalRef.componentInstance.data = {};
+  }
+  handleSubmit() {
+    if (this.f.invalid) {
+      this.f.markAllAsTouched();
+      return
+    }
+    this._httpService._spinnerService.show();
+    let value = this.f.value;
+    let formData = this._httpService._helperService.convertFormGroupToFormData(this.f, ['status', 'contactPassword']);
+    formData.append('status', value.status ? '14' : '15');
+    formData.append('instituteLogo', this.logo?.file || '');
+    let url: Observable<any>;
+    url = this._httpService.post(this._httpService.apiUrl.Institutes.EditInstitute, formData);//EDIT
+    url.subscribe({
+      next: response => {
+        if (response.isSuccess) {
+          this.responseModal('success', 'Profile has been updated successfully');
+        }
+        else
+          this.responseModal('error', response.error.messageEn);
+      },
+      error: err => {
+        this.responseModal('error', err.messageEn);
+      }
+    }).add(() => { this._httpService._spinnerService.hide() })
+  }
+  responseModal(type, message) {
+    const ref = this._modalService.open(ModalMessageComponent);
+    ref.componentInstance.type = type;
+    ref.componentInstance.message = message;
   }
   get f() {
     return this.formGroup;

@@ -14,14 +14,18 @@ export class HttpService {
   appRoutes = AppRoutes;
   apiUrl = ApiUrls;
   constructor(private http: HttpClient, public _spinnerService: NgxSpinnerService, public _helperService: HelperService) { }
-  get(api: string, masterApi?: string): Observable<IApiResponse> {
+  get(api: string, apiURL?: string): Observable<IApiResponse> {
     let headers = new HttpHeaders({
       'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*',
       'Access-Control-Expose-Headers': '*', 'Access-Control-Allow-Methods': 'GET',
       'Access-Control-Allow-Headers': '*',
     });
     let options = { headers: headers };
-    let baseUrl = environment.baseUrl;
+    let baseUrl = '';
+    if (apiURL === 'baseUrl1')
+      baseUrl = environment.baseUrl1;
+    else
+      baseUrl = environment.baseUrl;
     return this.http
       .get<IApiResponse>(baseUrl + api, { ...options })
       .pipe(map((response: any) => {
@@ -33,7 +37,7 @@ export class HttpService {
         }
       }));
   }
-  post(api: string, data: any, masterApi?: string): Observable<IApiResponse> {
+  post(api: string, data: any, apiURL?: string): Observable<IApiResponse> {
     let headers = new HttpHeaders({
       ...(!(data instanceof FormData) && { 'Content-Type': 'application/json; charset=utf-8' }),
       'Access-Control-Allow-Origin': '*',
@@ -44,7 +48,11 @@ export class HttpService {
     let options = { headers: headers };
     // If data is a FormData object, send it directly; otherwise, stringify it
     const requestData = data instanceof FormData ? data : JSON.stringify(data);
-    let baseUrl = environment.baseUrl;
+    let baseUrl = '';
+    if (apiURL === 'baseUrl1')
+      baseUrl = environment.baseUrl1;
+    else
+      baseUrl = environment.baseUrl;
     return this.http
       .post<IApiResponse>(baseUrl + api, requestData, { ...options }).pipe(map(response => {
         if (typeof response == "string") {

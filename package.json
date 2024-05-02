@@ -28,6 +28,8 @@
     "@popperjs/core": "^2.11.6",
     "bootstrap": "^5.2.3",
     "exceljs": "^4.4.0",
+    "intl-tel-input": "^18.1.7",
+    "jwt-decode": "^4.0.0",
     "lodash": "^4.17.9",
     "ngx-bootstrap": "^11.0.2",
     "ngx-mask": "^16.2.5",

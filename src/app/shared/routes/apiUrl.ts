@@ -1,6 +1,6 @@
 export const ApiUrls = {
   Lookups: {
-    GetLookups: "Lookup/GetLookups",
+    GetLookupById: "http://167.86.97.165:855/",
   },
   User: {
     GetUsers: "User/GetUsers",
@@ -14,5 +14,10 @@ export const ApiUrls = {
   Institutes: {
     RegisterInstitute: "Institutes/RegisterInstitute",
     LoginInstitute: "Institutes/LoginInstitute",
+    EditInstitute: "Institutes/EditInstitute",
+    GetRegisteredInstitutes: "Institutes/GetRegisteredInstitutes",
+  },
+  Jobs: {
+    AddNewJob: "Jobs/AddNewJob",
   },
 }
