@@ -1,0 +1,19 @@
+<!--<div class="modal-header align-items-center justify-content-between">
+  <h4 class="modal-title">Reply On</h4>
+</div>-->
+<div class="modal-body">
+  <div class="row">
+    <div class="col-12">
+      <label class="input-label">Reply On</label>
+      <input type="text" class="form-control" [value]="data?.row?.repliedOn | date:'mediumDate'" disabled />
+    </div>
+    <div class="col-12">
+      <label class="input-label">Reply</label>
+      <textarea [formControl]="replyText" class="form-control form-textarea" rows="4" placeholder="Type your reply..."></textarea>
+    </div>
+  </div>
+</div>
+<div class="modal-footer border-0 mt-3">
+  <button class="myBtn secondaryBtn" type="button" (click)="_activeModal.close()">Cancel</button>
+  <button class="myBtn primaryBtn" type="button" (click)="submitReply()">Submit Reply</button>
+</div>

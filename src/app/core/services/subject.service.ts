@@ -5,7 +5,7 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root'
 })
 export class SubjectService {
-  instituteInfo = new BehaviorSubject(null);
+  isLogoUpdated = new BehaviorSubject(false);
   constructor() { }
 }
 

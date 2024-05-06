@@ -3,7 +3,7 @@
     <div class="row">
       <div class="col-12 mb-3">
         <div class="d-flex align-items-center gap-4">
-          <div class="position-relative" (click)="uploadLogo.click()">
+          <div class="position-relative" (click)="uploadLogo.click()" [class.disable-elm]="action=='view'">
             <div class="profile-image d-flex align-items-center justify-content-center">
               <ng-container *ngIf="logo?.base64 || instituteInfo?.instituteLogo ;else noLogo">
                 <img [src]="logo?.base64 || instituteInfo?.instituteLogo" />
@@ -26,7 +26,7 @@
             </div>
             <div class="col-5 mb-3">
               <label class="input-label">Institute Name AR</label>
-              <input type="text" formControlName="instituteName_AR" class="form-control form-input" placeholder="Institute Name AR" (input)="handleControlValueChange('instituteName_AR','instituteName')" />
+              <input type="text" arabicOnly formControlName="instituteName_AR" class="form-control form-input" placeholder="Institute Name AR" (input)="handleControlValueChange('instituteName_AR','instituteName')" />
               <validation-error [control]="f.get('instituteName_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
 
             </div>
@@ -47,13 +47,13 @@
       </div>
       <div class="col-5 mb-3">
         <label class="input-label">Position Title AR</label>
-        <input type="text" formControlName="positionTitle_AR" class="form-control form-input" placeholder="Position Title AR" (input)="handleControlValueChange('positionTitle_AR','positionTitle')" />
+        <input type="text" arabicOnly formControlName="positionTitle_AR" class="form-control form-input" placeholder="Position Title AR" (input)="handleControlValueChange('positionTitle_AR','positionTitle')" />
         <validation-error [control]="f.get('positionTitle_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
 
       </div>
       <div class="col-2 mb-3">
         <label class="input-label">Required Experience Years</label>
-        <input type="text" formControlName="requiredExperienceYears" class="form-control form-input" placeholder="Required Experience Years" />
+        <input type="text" numbersOnly formControlName="requiredExperienceYears" class="form-control form-input" placeholder="Required Experience Years" />
         <validation-error [control]="f.get('requiredExperienceYears')" [errorMessages]="{required:'Input is required'}"></validation-error>
 
       </div>
@@ -67,7 +67,7 @@
       </div>
       <div class="col-6 mb-3">
         <label class="input-label">Job Requirements AR</label>
-        <textarea formControlName="jobRequirements_AR" class="form-control form-textarea" rows="4"
+        <textarea formControlName="jobRequirements_AR" arabicOnly class="form-control form-textarea" rows="4"
                   placeholder="Job Requirements AR"
                   (input)="handleControlValueChange('jobRequirements_AR','jobRequirements')"></textarea>
         <validation-error [control]="f.get('jobRequirements_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
@@ -83,7 +83,7 @@
       </div>
       <div class="col-6 mb-3">
         <label class="input-label">Details AR</label>
-        <textarea formControlName="jobDetails_AR" class="form-control form-textarea" rows="4"
+        <textarea formControlName="jobDetails_AR" arabicOnly class="form-control form-textarea" rows="4"
                   placeholder="Details AR"
                   (input)="handleControlValueChange('jobDetails_AR','jobDetails')"></textarea>
         <validation-error [control]="f.get('jobDetails_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
@@ -99,7 +99,7 @@
       </div>
       <div class="col-6 mb-3">
         <label class="input-label">Job Conditions AR</label>
-        <textarea formControlName="jobConditions_AR" class="form-control form-textarea" rows="4"
+        <textarea formControlName="jobConditions_AR" arabicOnly class="form-control form-textarea" rows="4"
                   placeholder="Job Conditions AR"
                   (input)="handleControlValueChange('jobConditions_AR','jobConditions')"></textarea>
         <validation-error [control]="f.get('jobConditions_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
@@ -133,6 +133,7 @@
         <label class="input-label">City</label>
         <div class="input-dropdown">
           <ng-select placeholder="Select City" [items]="cities"
+                     (change)="handleCityChange($event)"
                      formControlName="cityID"
                      bindLabel="name"
                      bindValue="id">
@@ -161,13 +162,20 @@
       <div class="col-12 mb-3">
         <label class="input-label">Job Closing Date</label>
         <input type="text" formControlName="closedAt" class="form-control form-input"
-               placeholder="Close At" bsDatepicker
-               placement="top" >
+               placeholder="Close At"
+               [minDate]="minDate"
+               bsDatepicker
+               placement="top">
         <validation-error [control]="f.get('closedAt')" [errorMessages]="{required:'Input is required'}"></validation-error>
       </div>
       <div class="col-12 mt-4 d-flex justify-content-end gap-2">
         <a routerLink="/jobs" class="myBtn secondaryBtn">Cancel</a>
-        <button type="submit" class="myBtn primaryBtn"><i class="fas fa-plus me-2"></i>Create Job</button>
+        <ng-container *ngIf="action !== 'view'">
+          <button type="submit" class="myBtn primaryBtn">
+            <i class="fas me-2" [ngClass]="action == 'edit' && 'fa-floppy-disk' || 'fa-plus'"></i>
+            {{action == 'edit' && 'Update Job'|| 'Create Job'}}
+          </button>
+        </ng-container>
       </div>
     </div>
   </div>

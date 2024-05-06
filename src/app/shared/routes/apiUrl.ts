@@ -19,5 +19,10 @@ export const ApiUrls = {
   },
   Jobs: {
     AddNewJob: "Jobs/AddNewJob",
+    GetJobs: "Jobs/GetJobs",
+    DeleteJob: "Jobs/DeleteJob",
+    EditNewJob: "Jobs/EditNewJob",
+    ViewSbmittedApplications: "Jobs/ViewSbmittedApplications",
+    SeeJobApplicant: "Jobs/SeeJobApplicant",
   },
 }

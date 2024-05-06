@@ -43,6 +43,7 @@
         <label class="input-label">Country</label>
         <div class="input-dropdown">
           <ng-select placeholder="Select Country" [items]="countries"
+                     (change)="handleCountryChange($event)"
                      formControlName="instituteCountryID"
                      bindLabel="name"
                      bindValue="id">
@@ -54,6 +55,7 @@
         <label class="input-label">City</label>
         <div class="input-dropdown">
           <ng-select placeholder="Select City" [items]="cities"
+                     (change)="handleCityChange($event)"
                      formControlName="instituteCityID"
                      bindLabel="name"
                      bindValue="id">

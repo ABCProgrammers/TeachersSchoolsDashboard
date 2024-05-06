@@ -10,5 +10,8 @@ export class ShowAttachmentsComponent {
   @Input() data;
   constructor(
     public _activeModal: NgbActiveModal,
-  ) { }
+  ) {
+  }
+  ngOnInit() {
+  }
 }

@@ -13,6 +13,7 @@
   --black: #000000;
   --gray-600: #676D7C;
   --danger: #dc0000;
+  --info: #0000FF;
 }
 
 body {
@@ -49,6 +50,10 @@ ul {
 
 .gray-600 {
   color: var(--gray-600) !important;
+}
+
+.infoClr {
+  color: var(--info) !important;
 }
 
 .font-9 {
@@ -157,7 +162,7 @@ ul {
     color: var(--primary);
     text-align: center;
     margin: 2px 5px;
-    width: 40px;
+    /*width: 40px;*/
   }
 
   .page-item {
@@ -180,17 +185,29 @@ ul {
   }
 }
 
+.filter-form {
+  background: #fff;
+  border-radius: 8px;
+
+  input[type="radio"] {
+    height: 30px;
+    width: 30px;
+  }
+}
+
+.form-check-input:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
 .disable-elm {
   background: #f9f9f9 !important;
   opacity: 1;
   cursor: not-allowed;
   pointer-events: none;
-}
 
-input {
-  &.disable-elm {
-    /*    border: 1px solid transparent;
-*/
+  &.bg-none {
+    background: none;
   }
 }
 
@@ -225,9 +242,13 @@ input {
 }
 
 .modal-title {
-  font-weight: 600;
-  font-size: 20px;
+  font-weight: 500;
+  font-size: 14px;
   color: var(--black);
+}
+
+.modal-header {
+  padding: 10px;
 }
 
 .primaryBtn {
@@ -299,6 +320,10 @@ input {
 }
 
 .input-dropdown {
+  .ng-select.ng-select-disabled > .ng-select-container {
+    background-color: #e9ecef;
+  }
+
   .ng-select-container {
     height: 48px !important;
     border-radius: 5px;
@@ -356,17 +381,16 @@ input {
   .form-check-input {
     height: 22px;
     width: 40px;
-    background-color: #f0f0f0;
+
+    &:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
   }
 }
 
 .custom-switch:disabled {
   opacity: 1;
-}
-
-.form-check-input:checked {
-  background-color: var(--black);
-  border-color: var(--gray-600);
 }
 
 .my-card {
@@ -414,91 +438,7 @@ input {
     }
   }
 }
-/*.editable-table {
-  width: 100%;
 
-  table {
-    border: 1px solid rgba($color:#131313, $alpha: 0.05);
-    border-radius: 8px;
-    width: 100%;
-
-    thead {
-      background-color: rgba($color:#131313, $alpha: 0.05);
-
-      tr {
-        th {
-          color: rgba($color:#131313, $alpha: 0.65);
-          text-align: center;
-          font-size: 12px;
-          font-weight: 600;
-          line-height: 15px;
-          padding: 12px;
-        }
-      }
-    }
-
-    tbody {
-      tr {
-        td {
-          color: rgba($color:#131313, $alpha: 0.5);
-          border-bottom: 1px solid rgba($color:#131313, $alpha: 0.05);
-          text-align: center;
-          font-size: 12px;
-          font-weight: 500;
-          line-height: 15px;
-          padding: 18px 12px;
-
-
-          div {
-            small {
-              text-align: left;
-              display: block;
-            }
-          }
-
-          .jod-box {
-            position: absolute;
-            top: 13px;
-            right: 1px;
-
-            span {
-              background-color: rgba($color:#000000, $alpha: 0.05);
-              color: rgba($color:#000000, $alpha: 0.25);
-              padding: 12px;
-            }
-          }
-
-          .ng-select .ng-select-container .ng-value-container .ng-input > input {
-            color: #131313;
-          }
-        }
-      }
-    }
-
-    tfoot {
-      tr {
-        td {
-          background-color: #F8F8F8;
-          text-align: center;
-          padding: 18px 12px;
-
-          a {
-            color: #000000;
-            font-size: 16px;
-            font-weight: 600;
-            line-height: 19px;
-            cursor: pointer;
-
-            span {
-              margin-right: 4px;
-              vertical-align: top;
-            }
-          }
-        }
-      }
-    }
-  }
-}*/
 @media (min-width: 320px) and (max-width: 576px) {
   table-advanced {
     .custom-table {
@@ -532,9 +472,11 @@ input {
     margin-top: 70px;
   }
 }
-.iti.iti--allow-dropdown{
-    width:100%;
+
+.iti.iti--allow-dropdown {
+  width: 100%;
 }
+
 .input-container {
   position: relative;
 
@@ -637,3 +579,31 @@ input {
     }
   }
 }
+/* Customizing the background color of the datepicker */
+/*.bs-datepicker {
+  background-color: var(--primary);
+}*/
+
+/* Customizing the header background color */
+/*.bs-datepicker-head {
+  background-color: var(--primary);
+}*/
+
+/* Customizing the color of the weekdays */
+/*.bs-datepicker-head .bs-datepicker-title,
+.bs-datepicker-head .bs-datepicker-month,
+.bs-datepicker-head .bs-datepicker-year,
+.bs-datepicker-head .bs-datepicker-week-days {
+  background-color: var(--primary);
+}*/
+
+/* Customizing the color of the selected date */
+/*.bs-datepicker-container .day.selected {
+  background-color: var(--primary);
+  border-color: #005057;
+}*/
+
+/* Customizing the color of the hover effect */
+/*.bs-datepicker-container .day:hover {
+  background-color: var(--primary);
+}*/

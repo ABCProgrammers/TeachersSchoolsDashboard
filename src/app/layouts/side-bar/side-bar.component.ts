@@ -22,7 +22,7 @@ export class SideBarComponent {
   menu: IMenu[] = [];
   @Input() sideNavStatus: boolean = true;
   @Output() sideNavToggled = new EventEmitter<boolean>();
-  @Output() titleOfPage = new EventEmitter<string>(); 
+  @Output() titleOfPage = new EventEmitter<string>();
   env = environment;
   isShowLookups = true;
   constructor(private router: Router, private _helperService: HelperService,) {
@@ -31,7 +31,7 @@ export class SideBarComponent {
   ngOnInit() {
     this.initMenu();
   }
-  
+
   initMenu() {
     this.menu = [
       {
@@ -72,7 +72,11 @@ export class SideBarComponent {
     ];
   }
   logout() {
-    localStorage.clear();
+    const items = { ...localStorage };
+    for (var item in items) {
+      if (item !== 'rememberme')
+        localStorage.removeItem(item);
+    }
     this._helperService.navigateToRoute('/login');
   }
 }

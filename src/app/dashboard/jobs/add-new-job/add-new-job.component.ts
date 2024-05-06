@@ -7,6 +7,7 @@ import { HttpService } from '../../../core/services/http.service';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
 import { ModalMessageComponent } from '../../../shared/components/modal-message/modal-message.component';
 import { DatePipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-add-new-job',
@@ -18,10 +19,14 @@ export class AddNewJobComponent {
   cities = [];
   districts = [];
   subscriptions = new Subscription();
-  instituteInfo;
+  instituteInfo = {} as any;
   jobNature = [{ text: 'Full Time', value: true }, { text: 'Part Time', value: false }];
   jobLocation = [{ text: 'On Site', value: false }, { text: 'Online', value: true }];
   logo;
+  minDate = new Date();
+  action = '';
+  jobId = 0;
+  jobDetails;
   constructor(
     private fb: FormBuilder,
     public _httpService: HttpService,
@@ -29,12 +34,48 @@ export class AddNewJobComponent {
     private _headerService: HeaderService,
     public _tokenStorageService: TokenStorageService,
     public _datePipe: DatePipe,
+    public _activeRoute: ActivatedRoute,
 
   ) { }
   ngOnInit() {
-    this.getLookups();
     this.initForm();
-    this._headerService.setTitle("Add New Job");
+    this._activeRoute.queryParams.subscribe(params => {
+      this.jobId = params['jobId'];
+      this.action = params['action'];
+      if (!this.jobId) {
+        this.getLookups();
+      }
+      else {
+        this.getJobDetails();
+      }
+      if (this.action == 'view')
+        this._headerService.setTitle("Job Details");
+      else if (this.action == 'edit')
+        this._headerService.setTitle("Edit Job");
+      else
+        this._headerService.setTitle("Add New Job");
+    })
+  }
+  getJobDetails() {
+    let url = `${this._httpService.apiUrl.Jobs.GetJobs}?jobId=${this.jobId}`;
+    this._httpService._spinnerService.show();
+    this._httpService.get(url).subscribe({
+      next: (response) => {
+        this.jobDetails = response.data[0];
+        this.f.patchValue(this.jobDetails);
+        let obj = {
+          instituteId: this.instituteInfo?.instituteID,
+          cityID: this.jobDetails?.city?.lookupId,
+          districtID: this.jobDetails?.distrct?.lookupId,
+        }
+        this.instituteInfo.instituteLogo = this.jobDetails?.jobIcon;
+        this.getCities(this.jobDetails?.country?.lookupId);
+        this.getDistricts(this.jobDetails?.city?.lookupId, 'change');
+        this.f.patchValue(obj);
+        if (this.action == 'view')
+          this.f.disable();
+      },
+    }).add(() => this._httpService._spinnerService.hide());
   }
   initForm() {
     this.formGroup = this.fb.group({
@@ -77,16 +118,26 @@ export class AddNewJobComponent {
   }
   getLookups() {
     this._httpService._spinnerService.show();
-    const city = this._httpService.get(`2?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
     const institute = this._httpService.get(this._httpService.apiUrl.Institutes.GetRegisteredInstitutes + `?instituteId=${this._tokenStorageService.getUser.instituteId}`).pipe(catchError(error => of(error)));
-    const district = this._httpService.get(`3?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
-    forkJoin([city, institute, district]).subscribe((data) => {
-      this.cities = data[0].data;
-      this.instituteInfo = data[1].data[0];
-      this.districts = data[2].data;
-      this.patchValueToForm();
+    forkJoin([institute]).subscribe((data) => {
+      this.instituteInfo = data[0].data[0];
+      this.getCities(this.instituteInfo?.instituteCountry?.lookupId)
+      this.getDistricts(this.instituteInfo?.instituteCity?.lookupId)
       this._httpService._spinnerService.hide();
     });
+  }
+  getCities(countryId) {
+    this._httpService.get(`2?Take=1000&parentId=${countryId}`, 'baseUrl1').subscribe(response => {
+      this.cities = response.data;
+    })
+  }
+  getDistricts(cityId, from = '') {
+    this._httpService.get(`3?Take=1000&parentId=${cityId}`, 'baseUrl1').subscribe(response => {
+      this.districts = response.data;
+      if (from !== 'change') {
+        this.patchValueToForm();
+      }
+    })
   }
   patchValueToForm() {
     let obj = {
@@ -99,7 +150,11 @@ export class AddNewJobComponent {
     }
     this.f.patchValue(obj);
   }
-
+  handleCityChange(event) {
+    this.districts = [];
+    this.getDistricts(event?.id, 'change');
+    this.f.get('districtID').setValue(null);
+  }
 
   onFileChange(event) {
     let files = [...event.target.files];
@@ -128,10 +183,15 @@ export class AddNewJobComponent {
     formData.append('JobIcon', this.logo?.file || '');
     let url: Observable<any>;
     url = this._httpService.post(this._httpService.apiUrl.Jobs.AddNewJob, formData);
+    if (this.action == 'edit') {
+      formData.append('jobId', this.jobDetails?.jobID);
+      url = this._httpService.post(this._httpService.apiUrl.Jobs.EditNewJob, formData);
+    }
     url.subscribe({
       next: response => {
         if (response.isSuccess) {
-          this.responseModal('success', 'Job has been posted successfully');
+          this.responseModal('success', 'Job has been saved successfully');
+          this._httpService._helperService.navigateToRoute('/jobs');
         }
         else
           this.responseModal('error', response.error.messageEn);

@@ -29,6 +29,7 @@ export class ProfileComponent {
     public _modalService: NgbModal,
     public _tokenStorageService: TokenStorageService,
     private _headerService: HeaderService,
+    private _subjectService: SubjectService,
   ) { }
   ngOnInit() {
     this.getLookups();
@@ -59,18 +60,49 @@ export class ProfileComponent {
     this._httpService._spinnerService.show();
     const type = this._httpService.get(`20?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
     const country = this._httpService.get(`1?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
-    const city = this._httpService.get(`2?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
-    const district = this._httpService.get(`3?Take=1000`, 'baseUrl1').pipe(catchError(error => of(error)));
     const institute = this._httpService.get(this._httpService.apiUrl.Institutes.GetRegisteredInstitutes + `?instituteId=${this._tokenStorageService.getUser.instituteId}`).pipe(catchError(error => of(error)));
-    forkJoin([type, country, city, district, institute]).subscribe((data) => {
+    forkJoin([type, country, institute]).subscribe((data) => {
       this.instituteTypes = data[0].data;
       this.countries = data[1].data;
-      this.cities = data[2].data;
-      this.districts = data[3].data;
-      this.instituteInfo = data[4].data[0];
-      this.patchValueToForm();
+      this.instituteInfo = data[2].data[0];
+      this.getCities(this.instituteInfo?.instituteCountry?.lookupId)
+      this.getDistricts(this.instituteInfo?.instituteCity?.lookupId)
       this._httpService._spinnerService.hide();
     });
+  }
+  getInstituteInfo() {
+    this._httpService.get(this._httpService.apiUrl.Institutes.GetRegisteredInstitutes + `?instituteId=${this._tokenStorageService.getUser.instituteId}`).subscribe(response => {
+      this.instituteInfo = response.data[0];
+      let userInfo = this._tokenStorageService.getUser;
+      userInfo = { ...userInfo, instituteLogo: this.instituteInfo?.instituteLogo }
+      this._tokenStorageService.saveUser(userInfo);
+      this._subjectService.isLogoUpdated.next(true);
+    })
+  }
+  getCities(countryId) {
+    this._httpService.get(`2?Take=1000&parentId=${countryId}`, 'baseUrl1').subscribe(response => {
+      this.cities = response.data;
+    })
+  }
+  getDistricts(cityId, from = '') {
+    this._httpService.get(`3?Take=1000&parentId=${cityId}`, 'baseUrl1').subscribe(response => {
+      this.districts = response.data;
+      if (from !== 'change') {
+        this.patchValueToForm();
+      }
+    })
+  }
+  handleCountryChange(event) {
+    this.cities = [];
+    this.districts = [];
+    this.f.get('instituteCityID').setValue(null);
+    this.f.get('instituteDistrictID').setValue(null);
+    this.getCities(event?.id);
+  }
+  handleCityChange(event) {
+    this.districts = [];
+    this.f.get('instituteDistrictID').setValue(null);
+    this.getDistricts(event?.id, 'change');
   }
   patchValueToForm() {
     this.f.patchValue(this.instituteInfo);
@@ -86,8 +118,6 @@ export class ProfileComponent {
     }
     this.f.patchValue(obj);
   }
-
-
   onFileChange(event) {
     let files = [...event.target.files];
     if (files.length > 0) {
@@ -121,6 +151,10 @@ export class ProfileComponent {
       next: response => {
         if (response.isSuccess) {
           this.responseModal('success', 'Profile has been updated successfully');
+          if (this.logo?.file) {
+            this.getInstituteInfo();
+            this.logo = null;
+          }
         }
         else
           this.responseModal('error', response.error.messageEn);

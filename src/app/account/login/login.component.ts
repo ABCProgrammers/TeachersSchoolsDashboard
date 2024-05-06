@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AbstractControlOptions, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import { ModalMessageComponent } from '../../shared/components/modal-message/modal-message.component';
 import { HttpService } from '../../core/services/http.service';
 import { TokenStorageService } from '../../core/services/token-storage.service';
 import { jwtDecode } from 'jwt-decode';
+import { SubjectService } from '../../core/services/subject.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -14,6 +15,7 @@ import { jwtDecode } from 'jwt-decode';
 export class LoginComponent {
   formGroup: FormGroup;
   showPassword = false;
+  rememberMe = false;
   constructor(
     private fb: FormBuilder,
     public _httpService: HttpService,
@@ -24,12 +26,23 @@ export class LoginComponent {
   }
   ngOnInit() {
     this.initForm();
+    let values = JSON.parse(localStorage.getItem('rememberme'))
+    this.f.patchValue(values);
   }
   initForm() {
     this.formGroup = this.fb.group({
       email: ['', [Validators.required]],
       password: ['', [Validators.required]],
     })
+  }
+  handleRemembermeChange(event) {
+    let checked = event.target.checked;
+    if (checked) {
+      localStorage.setItem('rememberme', JSON.stringify(this.f.value));
+    }
+    else {
+      localStorage.removeItem('rememberme');
+    }
   }
   handleSubmit() {
     if (this.f.invalid) {
@@ -43,9 +56,19 @@ export class LoginComponent {
       next: response => {
         if (response.isSuccess) {
           this._tokenStorageService.saveToken(response.data?.token?.token);
-          let userInfo = { instituteId: response.data?.instituteID, instituteName: response.data?.instituteNameEN, email: response.data?.contactEmail, mobile: response.data?.contactMobile }
+          let userInfo = {
+            instituteId: response.data?.instituteID,
+            instituteName: response.data?.instituteNameEN,
+            email: response.data?.contactEmail,
+            mobile: response.data?.contactMobile,
+            instituteLogo: response.data?.instituteLogo,
+            instituteCountry: response.data?.instituteCountry?.lookupId,
+          }
           this._tokenStorageService.saveUser(userInfo);
           this._httpService._helperService.navigateToRoute('/profile');
+          if (!this.rememberMe) {
+            localStorage.removeItem('rememberme');
+          }
         }
         else
           this.responseModal('error', response.error.messageEn);
