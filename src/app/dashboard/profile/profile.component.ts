@@ -23,6 +23,19 @@ export class ProfileComponent {
   subscriptions = new Subscription();
   instituteInfo;
   logo;
+  editorConfig = {
+    toolbar: [
+      ['bold', 'italic', 'underline', 'strike'],
+      ['blockquote', 'code-block'],
+      [{ 'header': 1 }, { 'header': 2 }],            
+      [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+      [{ 'direction': 'rtl' }],
+      [{ 'size': ['small', false, 'large', 'huge'] }], 
+      [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+      [{ 'font': [] }],
+      [{ 'align': [] }],
+    ]
+  }
   constructor(
     private fb: FormBuilder,
     public _httpService: HttpService,
@@ -45,16 +58,20 @@ export class ProfileComponent {
       instituteCountryID: [null, [Validators.required]],
       instituteCityID: [null, [Validators.required]],
       instituteDistrictID: [null, [Validators.required]],
-      location: [''],
-      locationAddress: [''],
-      instituteBrief: [''],
-      contactPerson: [''],
+      location: [null],
+      locationAddress: [null],
+      instituteBrief: [null],
+      contactPerson: [null],
       contactTel: ['', [Validators.required, Validators.minLength(9), Validators.maxLength(10)]],
       contactEmail: ['', [Validators.required, Validators.email]],
       contactMobile: ['', [Validators.required, Validators.minLength(9), Validators.maxLength(10)]],
       contactPassword: [''],
       status: [true],
     })
+  }
+  handleCancel() {
+    this.f.markAsUntouched();
+    this.f.markAsPristine();
   }
   getLookups() {
     this._httpService._spinnerService.show();
@@ -112,8 +129,8 @@ export class ProfileComponent {
       instituteCountryID: this.instituteInfo.instituteCountry?.lookupId,
       instituteCityID: this.instituteInfo.instituteCity?.lookupId,
       instituteDistrictID: this.instituteInfo.instituteDistrict?.lookupId,
-      location: this.instituteInfo.instituteLocation,
-      locationAddress: this.instituteInfo.instituteAddress,
+      location: this.instituteInfo?.instituteLocation,
+      locationAddress: this.instituteInfo?.instituteAddress,
       status: this.instituteInfo.status?.lookupId == 14 && true || false,
     }
     this.f.patchValue(obj);

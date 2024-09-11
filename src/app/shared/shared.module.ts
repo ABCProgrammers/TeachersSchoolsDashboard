@@ -18,6 +18,7 @@ import { sharedDirectives } from "./directives/directive-export";
 import { ValidationErrorComponent } from './components/validation-error/validation-error.component';
 import { ShowAttachmentsComponent } from './components/show-attachments/show-attachments.component';
 import { TelInputDirective } from './directives';
+import { QuillModule } from 'ngx-quill';
 @NgModule({
   declarations: [
     TableAdvancedComponent,
@@ -41,6 +42,7 @@ import { TelInputDirective } from './directives';
     HttpClientModule,
     NgSelectModule,
     BsDatepickerModule.forRoot(),
+    QuillModule.forRoot(),
   ],
   exports: [
     HttpClientModule,
@@ -60,7 +62,7 @@ import { TelInputDirective } from './directives';
     [...sharedDirectives],
     ShowAttachmentsComponent,
     ValidationErrorComponent,
-    
+    QuillModule,
   ],
   providers: [
     DatePipe,

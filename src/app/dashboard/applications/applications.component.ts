@@ -57,14 +57,12 @@ export class ApplicationsComponent {
   initFilterForm() {
     this.filterForm = this.fb.group({
       jobId: [null],
-      appliedOnFrom: [''],
-      appliedOnTo: [''],
-      repliedOnFrom: [''],
-      repliedOnTo: [''],
+      appliedDate: [''],
+      repliedDate: [''],
       teacherName: [''],
       mobile: [''],
       email: [''],
-      seen: [true],
+      seen: [false],
       status: [null],
     });
     this.filterForm.valueChanges
@@ -75,17 +73,33 @@ export class ApplicationsComponent {
           ...this.tableConfig,
           ...{ filter: { ...this.tableConfig.filter, Sort: 1 } },
         };
-        let formValues = this._httpService._helperService.trim(data);
-        if (formValues.appliedOnFrom)
-          formValues = { ...formValues, appliedOnFrom: this._datePipe.transform(formValues.appliedOnFrom, 'yyyy-MM-dd') };
-        if (formValues.repliedOnFrom)
-          formValues = { ...formValues, repliedOnFrom: this._datePipe.transform(formValues.repliedOnFrom, 'yyyy-MM-dd') };
+        let formValues = this._httpService._helperService.trim({ ...data });
+        if (formValues.appliedDate) {
+
+          formValues = {
+            ...formValues,
+            appliedOnFrom: this._datePipe.transform(formValues.appliedDate[0], 'yyyy-MM-dd'),
+            appliedOnTo: this._datePipe.transform(formValues.appliedDate[1], 'yyyy-MM-dd')
+          };
+          delete formValues.appliedDate;
+        }
+        if (formValues.repliedDate) {
+          formValues = {
+            ...formValues,
+            repliedOnFrom: this._datePipe.transform(formValues.repliedDate[0], 'yyyy-MM-dd'),
+            repliedOnTo: this._datePipe.transform(formValues.repliedDate[1], 'yyyy-MM-dd'),
+          };
+          delete formValues.repliedDate;
+        }
         this.filterParams = new URLSearchParams(formValues).toString();
         this.getList(this.filterParams);
       });
   }
   toggleFilter() {
     this.isFilter = !this.isFilter;
+  }
+  clearInputValue(control) {
+    this.filterForm.get(control).setValue('');
   }
   getLookups() {
     this._httpService._spinnerService.show();

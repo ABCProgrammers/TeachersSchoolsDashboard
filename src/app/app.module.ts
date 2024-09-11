@@ -14,7 +14,8 @@ import { DashboardModule } from "./dashboard/dashboard.module";
 import { LoginComponent } from "./login/login.component";
 import { JwtModule } from "@auth0/angular-jwt";
 import { CoreModule } from "./core/core.module";
-import { BsDatepickerConfig } from "ngx-bootstrap/datepicker";
+import { BsDatepickerConfig, BsDaterangepickerConfig } from "ngx-bootstrap/datepicker";
+import { QuillModule } from "ngx-quill";
 
 export function tokenGetter() {
   return localStorage.getItem("_token");
@@ -44,7 +45,7 @@ export function tokenGetter() {
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor(configModal: NgbModalConfig, _datePicker: BsDatepickerConfig) {
+  constructor(configModal: NgbModalConfig, _datePicker: BsDatepickerConfig, _dateRangePicker: BsDaterangepickerConfig) {
     configModal.backdrop = "static";
     configModal.keyboard = false;
     configModal.centered = true;
@@ -54,5 +55,6 @@ export class AppModule {
     _datePicker.dateInputFormat = 'YYYY-MM-DD';
     _datePicker.showClearButton = true;
     _datePicker.clearPosition = 'right'
+    _dateRangePicker.containerClass = 'theme-default';
   }
 }

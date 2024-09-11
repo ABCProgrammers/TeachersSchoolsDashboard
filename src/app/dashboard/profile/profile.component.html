@@ -1,4 +1,5 @@
 <form [formGroup]="f" (submit)="handleSubmit()">
+  <!--{{f.value |json}}-->
   <div class="my-card">
     <div class="row">
       <div class="col-6 mb-3">
@@ -72,6 +73,7 @@
                      bindValue="id">
           </ng-select>
         </div>
+        <validation-error [control]="f.get('instituteDistrictID')" [errorMessages]="{required:'Input is required'}"></validation-error>
       </div>
       <div class="col-6 mb-3">
         <label class="input-label">Location</label>
@@ -86,7 +88,8 @@
       </div>
       <div class="col-12 mb-3">
         <label class="input-label">Brief Description</label>
-        <textarea formControlName="instituteBrief" class="form-control form-textarea" rows="4" placeholder="Enter Brief Description..."></textarea>
+        <!--<textarea formControlName="instituteBrief" class="form-control form-textarea" rows="4" placeholder="Enter Brief Description..."></textarea>-->
+        <quill-editor formControlName="instituteBrief" placeholder="Enter Brief Description..." [modules]="editorConfig" style="display:block"></quill-editor>
       </div>
       <div class="col-12 mb-3">
         <label class="input-label">Contact Person</label>
@@ -134,7 +137,7 @@
         <input type="text" [value]="instituteInfo?.createdAt | date:'mediumDate'" tabindex="-1" class="form-control form-input disable-elm">
       </div>
       <div class="col-12 mt-4 d-flex justify-content-end gap-2">
-        <button type="button" class="myBtn secondaryBtn">Cancel</button>
+        <button type="button" class="myBtn secondaryBtn" (click)="handleCancel()">Cancel</button>
         <button type="submit" class="myBtn primaryBtn">Update Profile</button>
       </div>
     </div>
