@@ -1,19 +1,25 @@
-.profile-image {
+.profile-image-wrapper {
   height: 115px;
   width: 115px;
-  border-radius: 50%;
-  background-color: #dadada;
-  cursor: pointer;
-  border: 1px solid #bebebe;
-  overflow: hidden;
-  position:relative;
+  position: relative;
 
-  img {
-    max-width: 100%;
-    height: auto;
-    display: block;
+  .profile-image {
+    height: 115px;
+    width: 115px;
+    border-radius: 50%;
+    background-color: #dadada;
+    cursor: pointer;
+    border: 1px solid #bebebe;
+    overflow: hidden;
+    position: relative;
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
   }
-}
+
   .cam-icon {
     position: absolute;
     right: 2px;
@@ -26,8 +32,10 @@
     background: #247764;
     border-radius: 50%;
     color: #fff;
-    cursor:pointer;
+    cursor: pointer;
   }
-.quill-editor{
-    height:150px;
+}
+
+.quill-editor {
+  height: 150px;
 }

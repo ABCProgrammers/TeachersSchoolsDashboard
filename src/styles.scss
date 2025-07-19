@@ -14,6 +14,9 @@
   --gray-600: #676D7C;
   --danger: #dc0000;
   --info: #0000FF;
+  --border-color: #D1D5DB;
+  --white: #FFFFFF;
+  --white-gray: rgba(248, 249, 250, 1);
 }
 
 body {
@@ -190,8 +193,8 @@ ul {
   border-radius: 8px;
 
   input[type="radio"] {
-    height: 30px;
-    width: 30px;
+    height: 18px;
+    width: 18px;
   }
 }
 
@@ -439,7 +442,7 @@ ul {
   }
 }
 
-@media (min-width: 320px) and (max-width: 576px) {
+@media (min-width: 320px) and (max-width: 991.98px) {
   table-advanced {
     .custom-table {
       .scroll-table-mobile {

@@ -1,4 +1,35 @@
-<nav class="navbar navbar-expand px-2">
+<header class="header-wrapper p-4">
+  <div class="d-flex align-items-center justify-content-between h-100">
+    <div class="d-flex align-items-center gap-3">
+      <i class="fas cursor-pointer font-22" [ngClass]="iscollapse && 'fa-circle-arrow-right' || 'fa-circle-arrow-left'" (click)="SideNavToggle()"></i>
+      <h4 class="fw-600 font-22 header-title">{{pageTitle}}</h4>
+    </div>
+    <div class="header-right d-flex gap-3 align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <div ngbDropdown class="d-inline-block" placement="bottom-end">
+          <div class="user-info d-flex align-items-center gap-2" ngbDropdownToggle>
+            <div class="profile-image">
+              <img [src]="instituteInfo?.instituteLogo || '/assets/images/character.svg'" />
+            </div>
+            <span>{{instituteInfo?.instituteName}}</span>
+          </div>
+          <div ngbDropdownMenu>
+            <a ngbDropdownItem [routerLink]="'/profile'">Profile</a>
+            <button ngbDropdownItem type="button" (click)="handleLogoutClick()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+
+
+
+
+
+<!--<nav class="navbar navbar-expand px-2">
   <a *ngIf="!iscollapse" class="navbar-brand px-1">
     <img width="172" src="/assets/images/logo-md.svg" alt="">
   </a>
@@ -25,4 +56,4 @@
       </div>
     </div>
   </div>
-</nav>
+</nav>-->
