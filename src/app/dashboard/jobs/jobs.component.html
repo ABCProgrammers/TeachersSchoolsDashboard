@@ -1,9 +1,78 @@
-<div class="d-flex justify-content-between align-items-center">
+<div class="flex-sm-row flex-column d-flex justify-content-between align-items-sm-center gap-2">
   <h6 class="font-18 fw-600">Jobs</h6>
   <div class="d-flex gap-2">
-    <button type="button" class="transparent-bg  myBtn secondaryBtn"><i class="fas fa-filter me-2"></i>Filter <i class="fa-solid fa-chevron-down ms-2"></i></button>
+    <button type="button" (click)="toggleFilter()" class="transparent-bg  myBtn secondaryBtn">
+      <i class="fas fa-filter me-2"></i>Filter
+      <i class="fas ms-2" [ngClass]="isFilter && 'fa-chevron-up' || 'fa-chevron-down'"></i>
+    </button>
     <a routerLink="/jobs/add-new-job" class="myBtn primaryBtn"><i class="fas fa-plus me-2"></i>Add New Job</a>
   </div>
+</div>
+<div class="filter-form p-3 mt-4" *ngIf="isFilter">
+  <form [formGroup]="filterForm">
+    <div class="row">
+      <div class="col-sm-6 col-lg-4 mb-3">
+        <label class="input-label">City</label>
+        <div class="input-dropdown">
+          <ng-select placeholder="City" [items]="cities"
+                     (change)="handleCityChnage($event)"
+                     formControlName="cityID"
+                     bindLabel="name"
+                     bindValue="id">
+          </ng-select>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4 mb-3">
+        <label class="input-label">District</label>
+        <div class="input-dropdown">
+          <ng-select placeholder="District" [items]="districts"
+                     formControlName="districtID"
+                     bindLabel="name"
+                     bindValue="id">
+          </ng-select>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4 mb-3">
+        <label class="input-label">Status</label>
+        <div class="input-dropdown">
+          <ng-select placeholder="Status" [items]="status"
+                     formControlName="status"
+                     bindLabel="name"
+                     bindValue="id">
+          </ng-select>
+        </div>
+      </div>
+      <div class="col-lg-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <p class="font-14 fw-500">Job Nature</p>
+          <div class="form-check align-items-center d-flex gap-2">
+            <input class="form-check-input" type="radio" id="ft" [value]="true" formControlName="fullTime">
+            <label class="form-check-label font-14 fw-500" for="ft">Full Time</label>
+          </div>
+          <div class="form-check align-items-center d-flex gap-2">
+            <input class="form-check-input" type="radio" id="pt" [value]="false" formControlName="fullTime">
+            <label class="form-check-label font-14 fw-500" for="pt">Part Time</label>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <p class="font-14 fw-500">Job Location</p>
+          <div class="form-check align-items-center d-flex gap-2">
+            <input class="form-check-input" type="radio" id="ol" [value]="true" formControlName="online">
+            <label class="form-check-label font-14 fw-500" for="ol">Online</label>
+          </div>
+          <div class="form-check align-items-center d-flex gap-2">
+            <input class="form-check-input" type="radio" id="os" [value]="false" formControlName="online">
+            <label class="form-check-label font-14 fw-500" for="os">On Site</label>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 d-flex justify-content-end mt-3">
+        <button type="button" (click)="toggleFilter();resetFilterForm()" class="transparent-bg  myBtn secondaryBtn">Cancel</button>
+      </div>
+    </div>
+  </form>
 </div>
 <table-advanced [config]="tableConfig"
                 [columns]="tableColumns"
@@ -13,6 +82,26 @@
                 [limit]="limit"
                 (sortUpdated)="onSortChange($event)"
                 (pageUpdated)="onPageChange($event)">
+  <ng-template libTableAdvancedColumn="position" let-row="row">
+    <span class="d-block">EN: {{row?.positionTitle}}</span>
+    <span>AR: {{row?.positionTitle_AR}}</span>
+  </ng-template>
+  <ng-template libTableAdvancedColumn="exp" let-row="row">
+    <span>{{row?.requiredExperienceYears}} Year</span>
+  </ng-template>
+  <ng-template libTableAdvancedColumn="location" let-row="row">
+    <span>City: {{row?.city?.lookupName}}</span>
+    <span class="d-block">District: {{row?.distrct?.lookupName}}</span>
+  </ng-template>
+  <ng-template libTableAdvancedColumn="jobType" let-row="row">
+    <span>{{row?.fullTime && 'Full Time' || 'Part Time'}}</span>
+  </ng-template>
+  <ng-template libTableAdvancedColumn="jobLocation" let-row="row">
+    <span>{{row?.online && 'Online' || 'On Site'}}</span>
+  </ng-template>
+  <ng-template libTableAdvancedColumn="noOfApplicants" let-row="row">
+    <span>{{row?.noOfApplicants && row?.noOfApplicants || '0'}}</span>
+  </ng-template>
   <ng-template libTableAdvancedColumn="status" let-row="row">
     <span [ngClass]="row?.status?.lookupBGColor && 'td-status'" [ngStyle]="{'background-color': row?.status?.lookupBGColor,color: row?.status?.lookupTextColor || '#000'}">
       {{ row?.status?.lookupName }}
@@ -22,8 +111,8 @@
     <div ngbDropdown class="d-inline-block table-dropdown">
       <i class="fa-solid fa-ellipsis-h font-20 cursor-pointer" ngbDropdownToggle></i>
       <div ngbDropdownMenu class="dropdown-menu-end">
-        <button class="btn" ngbDropdownItem>View Details</button>
-        <button class="btn" ngbDropdownItem (click)="handleAdd(row)">Edit Job</button>
+        <button class="btn" ngbDropdownItem (click)="handleView(row)">View Details</button>
+        <button class="btn" ngbDropdownItem (click)="handleEdit(row)">Edit Job</button>
         <button class="btn" ngbDropdownItem (click)="handleDelete(row)">Delete Job</button>
       </div>
     </div>

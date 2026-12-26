@@ -1,0 +1,18 @@
+<div class="modal-body">
+  <div class="row">
+    <div class="col-12">
+      <label class="input-label">Change Application Status To</label>
+      <div class="input-dropdown">
+        <ng-select placeholder="Status" [items]="statusList"
+                   [formControl]="status"
+                   bindLabel="name"
+                   bindValue="id">
+        </ng-select>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-footer border-0 mt-3">
+  <button class="myBtn secondaryBtn" type="button" (click)="_activeModal.close()">Cancel</button>
+  <button class="myBtn primaryBtn" type="button" (click)="changeStatus()">Change Status</button>
+</div>

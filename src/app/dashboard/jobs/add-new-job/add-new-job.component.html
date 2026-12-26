@@ -1,77 +1,170 @@
-<div class="my-card">
-  <div class="row">
-    <div class="col-9 mb-3">
-      <div class="d-flex align-items-center gap-4">
-        <div class="profile-image d-flex align-items-center justify-content-center">
-          <i class="fa-regular fa-image fa-3x"></i>
-        </div>
-        <div class="row flex-grow-1">
-          <div class="col-6 mb-3">
-            <label class="input-label">Institute Name</label>
-            <input type="text" class="form-control form-input" placeholder="Institute Name" />
+<form [formGroup]="f" (submit)="handleSubmit()">
+  <!--{{f.value | json}}-->
+  <div class="my-card">
+    <div class="row">
+      <div class="col-12 mb-3">
+        <div class="d-flex flex-column flex-lg-row align-items-md-center gap-4">
+          <div class="profile-image-wrapper" (click)="uploadLogo.click()" [class.disable-elm]="action=='view'">
+            <div class="profile-image d-flex align-items-center justify-content-center">
+              <ng-container *ngIf="logo?.base64 || instituteInfo?.instituteLogo ;else noLogo">
+                <img [src]="logo?.base64 || instituteInfo?.instituteLogo" />
+              </ng-container>
+              <ng-template #noLogo>
+                <i class="fa-regular fa-image fa-3x"></i>
+              </ng-template>
+            </div>
+            <div class="cam-icon">
+              <i class="fas fa-camera font-16"></i>
+            </div>
+          </div>
+          <input type="file" class="form-control" accept=".png,.jpg,.jpeg,.pdf" (change)="onFileChange($event)" #uploadLogo id="uploadFile" hidden />
+          <div class="row flex-grow-1">
+            <div class="col-md-5 mb-3">
+              <label class="input-label">Institute Name EN</label>
+              <input type="text" formControlName="instituteName" class="form-control form-input" placeholder="Institute Name EN" (input)="handleControlValueChange('instituteName','instituteName_AR')" />
+              <validation-error [control]="f.get('instituteName')" [errorMessages]="{required:'Input is required'}"></validation-error>
+            </div>
+            <div class="col-md-5 mb-3">
+              <label class="input-label">Institute Name AR</label>
+              <input type="text" arabicOnly formControlName="instituteName_AR" class="form-control form-input" placeholder="Institute Name AR" (input)="handleControlValueChange('instituteName_AR','instituteName')" />
+              <validation-error [control]="f.get('instituteName_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
+            </div>
+            <div class="col-md-2 mb-3 d-flex justify-content-center align-items-md-end gap-2 flex-column">
+              <label class="input-label mb-0" for="active">Status</label>
+              <div class="form-switch">
+                <input formControlName="status" class="form-check-input custom-switch" type="checkbox" id="active" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="col-3 mb-3 d-flex justify-content-center align-items-end gap-2 flex-column">
-      <label class="input-label mb-0" for="active">Status</label>
-      <div class="form-switch">
-        <input class="form-check-input custom-switch" type="checkbox" id="active" />
+      <div class="col-12 col-md-4 mb-3">
+        <label class="input-label">Position Title EN</label>
+        <input type="text" formControlName="positionTitle" class="form-control form-input" placeholder="Position Title EN" (input)="handleControlValueChange('positionTitle','positionTitle_AR')" />
+        <validation-error [control]="f.get('positionTitle')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
       </div>
-    </div>
-    <div class="col-6 mb-3">
-      <label class="input-label">Position Title</label>
-      <input type="text" class="form-control form-input" placeholder="Position Title" />
-    </div>
-    <div class="col-6 mb-3">
-      <label class="input-label">Required Experience Years</label>
-      <input type="text" class="form-control form-input" placeholder="Required Experience Years" />
-    </div>
-    <div class="col-12 mb-3">
-      <label class="input-label">Job Requirements</label>
-      <textarea class="form-control form-textarea" rows="4" placeholder="Job Requirements"></textarea>
-    </div>
-    <div class="col-12 mb-3">
-      <label class="input-label">Details</label>
-      <textarea class="form-control form-textarea" rows="4" placeholder="Details"></textarea>
-    </div>
-    <div class="col-12 mb-3">
-      <label class="input-label">Job Conditions</label>
-      <textarea class="form-control form-textarea" rows="4" placeholder="Job Conditions"></textarea>
-    </div>
-    <div class="col-6 mb-3">
-      <label class="input-label">Job Nature</label>
-      <div class="input-dropdown">
-        <ng-select placeholder="Full Time / Part Time" [items]="instituteTypes"
-                   bindLabel="text"
-                   bindValue="value">
-        </ng-select>
+      <div class="col-12 col-md-4 mb-3">
+        <label class="input-label">Position Title AR</label>
+        <input type="text" arabicOnly formControlName="positionTitle_AR" class="form-control form-input" placeholder="Position Title AR" (input)="handleControlValueChange('positionTitle_AR','positionTitle')" />
+        <validation-error [control]="f.get('positionTitle_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
       </div>
-    </div>
-    <div class="col-6 mb-3">
-      <label class="input-label">Job Location</label>
-      <div class="input-dropdown">
-        <ng-select placeholder="On Site / Online" [items]="instituteTypes"
-                   bindLabel="text"
-                   bindValue="value">
-        </ng-select>
+      <div class="col-12 col-md-4 mb-3">
+        <label class="input-label">Required Experience Years</label>
+        <input type="text" numbersOnly formControlName="requiredExperienceYears" class="form-control form-input" placeholder="Required Experience Years" />
+        <validation-error [control]="f.get('requiredExperienceYears')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
       </div>
-    </div>
-    <div class="col-6 mb-3">
-      <label class="input-label">City</label>
-      <input type="text" class="form-control form-input" placeholder="City" />
-    </div>
-    <div class="col-6 mb-3">
-      <label class="input-label">Address</label>
-      <input type="text" class="form-control form-input" placeholder="Address" />
-    </div>
-    <div class="col-12 mb-3">
-      <label class="input-label">Job Closing Date</label>
-      <input type="text" class="form-control form-input" value="3/12/2024" placeholder="Created At">
-    </div>
-    <div class="col-12 mt-4 d-flex justify-content-end gap-2">
-      <a routerLink="/jobs" class="myBtn secondaryBtn">Cancel</a>
-      <button type="button" class="myBtn primaryBtn"><i class="fas fa-plus me-2"></i>Create Job</button>
+      <div class="col-12 col-md-6 mb-3">
+        <label class="input-label">Job Requirements EN</label>
+        <quill-editor formControlName="jobRequirements" [modules]="editorConfig" class="quill-editor" (onContentChanged)="handleControlValueChange('jobRequirements','jobRequirements_AR')"></quill-editor>
+        <validation-error [control]="f.get('jobRequirements')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-12 col-md-6 mb-3">
+        <label class="input-label">Job Requirements AR</label>
+        <quill-editor arabicOnly formControlName="jobRequirements_AR" [modules]="editorConfig" class="quill-editor" (onContentChanged)="handleControlValueChange('jobRequirements_AR','jobRequirements')"></quill-editor>
+        <validation-error [control]="f.get('jobRequirements_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-12 col-md-6 mb-3">
+        <label class="input-label">Details EN</label>
+        <quill-editor formControlName="jobDetails" [modules]="editorConfig" class="quill-editor" (onContentChanged)="handleControlValueChange('jobDetails','jobDetails_AR')"></quill-editor>
+        <validation-error [control]="f.get('jobDetails')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-12 col-md-6 mb-3">
+        <label class="input-label">Details AR</label>
+        <quill-editor arabicOnly formControlName="jobDetails_AR" [modules]="editorConfig" class="quill-editor" (onContentChanged)="handleControlValueChange('jobDetails_AR','jobDetails')"></quill-editor>
+        <validation-error [control]="f.get('jobDetails_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-12 col-md-6 mb-3">
+        <label class="input-label">Job Conditions EN</label>
+        <quill-editor formControlName="jobConditions" [modules]="editorConfig" class="quill-editor" (onContentChanged)="handleControlValueChange('jobConditions','jobConditions_AR')"></quill-editor>
+        <validation-error [control]="f.get('jobConditions')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-12 col-md-6 mb-3">
+        <label class="input-label">Job Conditions AR</label>
+        <quill-editor arabicOnly formControlName="jobConditions_AR" [modules]="editorConfig" class="quill-editor" (onContentChanged)="handleControlValueChange('jobConditions_AR','jobConditions')"></quill-editor>
+        <validation-error [control]="f.get('jobConditions_AR')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="input-label">Job Nature</label>
+        <div class="input-dropdown">
+          <ng-select placeholder="Full Time / Part Time" [items]="jobNature"
+                     formControlName="fullTime"
+                     bindLabel="text"
+                     bindValue="value">
+          </ng-select>
+        </div>
+        <validation-error [control]="f.get('fullTime')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="input-label">Job Location</label>
+        <div class="input-dropdown">
+          <ng-select placeholder="On Site / Online" [items]="jobLocation"
+                     formControlName="online"
+                     bindLabel="text"
+                     bindValue="value">
+          </ng-select>
+        </div>
+        <validation-error [control]="f.get('online')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-sm-6 col-md-4 mb-3">
+        <label class="input-label">City</label>
+        <div class="input-dropdown">
+          <ng-select placeholder="Select City" [items]="cities"
+                     (change)="handleCityChange($event)"
+                     formControlName="cityID"
+                     bindLabel="name"
+                     bindValue="id">
+          </ng-select>
+        </div>
+        <validation-error [control]="f.get('cityID')" [errorMessages]="{required:'Input is required'}"></validation-error>
+      </div>
+      <div class="col-sm-6 col-md-4 mb-3">
+        <label class="input-label">District</label>
+        <div class="input-dropdown">
+          <ng-select placeholder="Select District" [items]="districts"
+                     formControlName="districtID"
+                     bindLabel="name"
+                     bindValue="id">
+          </ng-select>
+        </div>
+        <validation-error [control]="f.get('districtID')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-sm-6 col-md-4 mb-3">
+        <label class="input-label">Address</label>
+        <input type="text" formControlName="jobAddress" class="form-control form-input" placeholder="Address" />
+        <validation-error [control]="f.get('jobAddress')" [errorMessages]="{required:'Input is required'}"></validation-error>
+
+      </div>
+      <div class="col-12 mb-3">
+        <label class="input-label">Job Closing Date</label>
+        <input type="text" formControlName="closedAt" class="form-control form-input"
+               placeholder="Close At"
+               [minDate]="minDate"
+               bsDatepicker
+               placement="top">
+        <validation-error [control]="f.get('closedAt')" [errorMessages]="{required:'Input is required'}"></validation-error>
+      </div>
+      <div class="col-12 mt-4 d-flex justify-content-end gap-2">
+        <a routerLink="/jobs" class="myBtn secondaryBtn">Cancel</a>
+        <ng-container *ngIf="action !== 'view'">
+          <button type="submit" class="myBtn primaryBtn">
+            <i class="fas me-2" [ngClass]="action == 'edit' && 'fa-floppy-disk' || 'fa-plus'"></i>
+            {{action == 'edit' && 'Update Job'|| 'Create Job'}}
+          </button>
+        </ng-container>
+      </div>
     </div>
   </div>
-</div>
+
+</form>

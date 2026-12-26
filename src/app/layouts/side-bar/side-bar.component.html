@@ -1,4 +1,62 @@
-<div class="side-nav-content">
+<aside class="side-menu-wrapper" [style.width.px]="isCollapsed && '60' || '275'">
+  <div class="logo d-flex justify-content-between align-items-center">
+    <img src="/assets/images/logo-md.svg" alt="logo" />
+    <i *ngIf="!isCollapsed" class="d-md-block d-lg-none fas fa-circle-arrow-left cursor-pointer font-22" (click)="SideNavToggle()"></i>
+  </div>
+  <!--If menu collapsed don't show menu and submenu name in all cases-->
+  <ul [ngStyle]="isCollapsed && {padding:'12px 0px'}">
+    <ng-container *ngFor="let menuItem of menuList">
+      <ng-container *ngIf="menuItem?.routeName;else noRoute">
+        <li>
+          <a routerLinkActive="active"
+             [routerLinkActiveOptions]="{exact:menuItem?.exactActiveRoute ?? true}"
+             [routerLink]="menuItem?.routeName"
+             [class.justify-content-center]="isCollapsed">
+            <img height="20" width="20" [src]="menuItem?.iconDark || '/assets/images/image-placeholder.svg'" />
+            <ng-container *ngIf="!isCollapsed">
+              {{ menuItem.name }}
+            </ng-container>
+          </a>
+        </li>
+      </ng-container>
+      <ng-template #noRoute>
+        <!--No route means the menu has submenus-->
+        <li (click)="toggleSubMenu(menuItem)">
+          <a href="javascript:void(0);" [class.justify-content-center]="isCollapsed">
+            <img height="20" width="20" [src]="menuItem?.iconDark || '/assets/images/image-placeholder.svg'" />
+            <ng-container *ngIf="!isCollapsed">
+              {{ menuItem.name }}
+              <i *ngIf="menuItem?.subMenu?.length > 0" class="fas d-flex justify-content-end flex-grow-1"
+                 [ngClass]="menuItem.subMenuVisible && 'fa-angle-up' || 'fa-angle-down'"></i>
+            </ng-container>
+          </a>
+          <ul class="nested-menu" *ngIf="menuItem.subMenu && menuItem.subMenuVisible">
+            <li>
+              <ng-container *ngFor="let subMenuItem of menuItem.subMenu">
+                <a [routerLink]="subMenuItem?.routeName"
+                   (click)="$event.stopPropagation();"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact:subMenuItem?.exactActiveRoute ?? true}">
+                  <img height="20" width="20" [src]="subMenuItem?.iconDark || '/assets/images/image-placeholder.svg'" />
+                  <ng-container *ngIf="!isCollapsed">
+                    {{ subMenuItem.name }}
+                  </ng-container>
+                </a>
+              </ng-container>
+            </li>
+          </ul>
+        </li>
+      </ng-template>
+    </ng-container>
+  </ul>
+</aside>
+
+
+
+
+
+
+<!--<div class="side-nav-content">
   <ul class="nested-menu">
     <li>
       <a [routerLinkActive]="['active']" [routerLinkActiveOptions]="{exact:true}"><i class="fa-solid fa-home"></i><span>Dashboard</span></a>
@@ -13,4 +71,10 @@
       <a [routerLinkActive]="['active']" [routerLinkActiveOptions]="{exact:true}" routerLink="/applications"><i class="fa-solid fa-user"></i><span>Applications</span></a>
     </li>
   </ul>
-</div>
+  <div class="ps-3 d-flex flex-column align-items-center sidebar-footer">
+
+    <button class="myBtn primaryBtn" type="button" (click)="logout()">
+      <i class="fa-solid fa-flip-horizontal fa-right-from-bracket font-18 me-2"></i>Logout
+    </button>
+  </div>
+</div>-->

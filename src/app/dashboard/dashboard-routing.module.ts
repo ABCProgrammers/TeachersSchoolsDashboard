@@ -1,12 +1,13 @@
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 import { TestComponent } from "./test/test.component";
-import { NotFoundComponent } from "../shared/components/not-found/not-found.component";
+import { AuthGuard } from "../core/guards/auth.guard";
 
 const routes: Routes = [
   { path: "test", component: TestComponent },
   {
     path: "",
+    canActivate: [AuthGuard],
     children: [
       {
         path: "jobs", loadChildren: () => import("./jobs/jobs.module").then((m) => m.JobsModule),
@@ -19,7 +20,6 @@ const routes: Routes = [
       },
     ],
   },
-  { path: "**", component: NotFoundComponent },
 ];
 
 @NgModule({

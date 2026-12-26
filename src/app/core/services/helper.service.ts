@@ -16,7 +16,10 @@ export class HelperService {
     // preventAppendingControls param sometime you don't need to append control to formdata then you need to pass that control name in that param;
     const formData = new FormData();
     Object.keys(formGroup.controls).forEach(controlName => {
-      let isExists = preventAppendingControls?.includes(controlName);
+      let isExists = null;
+      if (preventAppendingControls?.length > 0) {
+        isExists = preventAppendingControls?.includes(controlName);
+      }
       if (!isExists) {
         const control = formGroup.get(controlName);
         formData.append(controlName, control.getRawValue());

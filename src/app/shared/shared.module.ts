@@ -17,6 +17,8 @@ import { InLargeViewModalComponent } from './components/in-large-view-modal/in-l
 import { sharedDirectives } from "./directives/directive-export";
 import { ValidationErrorComponent } from './components/validation-error/validation-error.component';
 import { ShowAttachmentsComponent } from './components/show-attachments/show-attachments.component';
+import { TelInputDirective } from './directives';
+import { QuillModule } from 'ngx-quill';
 @NgModule({
   declarations: [
     TableAdvancedComponent,
@@ -40,6 +42,7 @@ import { ShowAttachmentsComponent } from './components/show-attachments/show-att
     HttpClientModule,
     NgSelectModule,
     BsDatepickerModule.forRoot(),
+    QuillModule.forRoot(),
   ],
   exports: [
     HttpClientModule,
@@ -58,7 +61,8 @@ import { ShowAttachmentsComponent } from './components/show-attachments/show-att
     InLargeViewModalComponent,
     [...sharedDirectives],
     ShowAttachmentsComponent,
-    ValidationErrorComponent
+    ValidationErrorComponent,
+    QuillModule,
   ],
   providers: [
     DatePipe,

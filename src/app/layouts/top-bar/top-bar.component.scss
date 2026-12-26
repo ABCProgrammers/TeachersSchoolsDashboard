@@ -1,4 +1,54 @@
-nav {
+:host {
+
+  .header-wrapper {
+    height: 72px;
+    background-color: var(--white);
+
+    .header-right {
+      .user-info {
+        border: 1px solid var(--border-color);
+        padding: 7px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+
+        .profile-image {
+          height: 30px;
+          width: 30px;
+          border-radius: 50%;
+          overflow: hidden;
+
+          img {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+          }
+        }
+      }
+
+      ::ng-deep {
+        .dropdown-item {
+          font-size: 14px;
+          padding: 8px 1rem;
+          font-weight:600;
+          &:hover {
+            background-color: var(--primary);
+            color:var(--white);
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .header-title {
+      font-size: 14px !important;
+    }
+  }
+}
+
+
+
+/*nav {
   height: 100%;
 }
 
@@ -67,7 +117,14 @@ nav {
   background-color: #dadada;
   cursor: pointer;
   border: 1px solid #bebebe;
+  overflow: hidden;
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
 }
+
 .dropdown-toggle {
   &:after {
     border: none;
@@ -79,3 +136,4 @@ nav {
     font-weight: 500;
   }
 }
+*/

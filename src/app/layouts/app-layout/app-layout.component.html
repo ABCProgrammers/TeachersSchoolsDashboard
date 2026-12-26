@@ -1,4 +1,13 @@
-<div class="container-fluid g-0 position-fixed top-0">
+<app-side-bar></app-side-bar>
+<div [ngStyle]="dynamicStyles">
+  <app-top-bar></app-top-bar>
+  <div class="p-4">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+
+<!--<div class="container-fluid g-0 position-fixed top-0">
   <app-top-bar></app-top-bar>
   <main>
     <app-side-bar></app-side-bar>
@@ -6,4 +15,4 @@
       <router-outlet></router-outlet>
     </div>
   </main>
-</div>
+</div>-->

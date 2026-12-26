@@ -11,3 +11,4 @@ export * from './nonArabic.directive';
 export * from './nonEnglish.directive';
 export * from '../components/table-advanced/table-advanced.directives';
 export * from './focus.directive';
+export * from "./tel-input.directive";
